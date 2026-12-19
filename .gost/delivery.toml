@@ -1,0 +1,8 @@
+# Manifesto Declarativo de Entrega Contínua (CD) — teko
+#
+# Biblioteca (crate Rust): sem site, sem binários, sem serviços — nenhum
+# alvo de presença web se aplica. O canal de entrega do Tekó são os
+# registros Cargo, pelo rito de release (ticket #5):
+# - canal dev: registro da Gambi (crates.2lp.in), pacotes públicos;
+# - canal estável: crates.io, sob o nome composto `teko-social`,
+#   publicado somente a partir de tag.

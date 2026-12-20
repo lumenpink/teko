@@ -91,6 +91,17 @@ fn autor_so_com_nome_e_valido() {
 }
 
 #[test]
+fn autor_com_urls_validas_passa() {
+    let mut e = entrada();
+    e.author = Some(Author {
+        name: Some("Maria".to_string()),
+        url: Some("https://exemplo.org/@maria".to_string()),
+        photo: Some("http://exemplo.org/avatar.jpg".to_string()),
+    });
+    assert!(EntryValidator::validate(&e, &[]).is_ok());
+}
+
+#[test]
 fn autor_com_url_relativa_e_recusado() {
     let mut e = entrada();
     e.author = Some(Author {

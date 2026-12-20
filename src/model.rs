@@ -383,6 +383,14 @@ mod tests {
     }
 
     #[test]
+    fn display_usa_o_nome_canonico() {
+        assert_eq!(Protocol::ActivityPub.to_string(), "activity_pub");
+        assert_eq!(Protocol::AtProto.to_string(), "at_proto");
+        assert_eq!(EntryType::Note.to_string(), "note");
+        assert_eq!(EntryType::Bookmark.to_string(), "bookmark");
+    }
+
+    #[test]
     fn primeira_fatia_tem_sete_tipos() {
         let fatia = [
             EntryType::Note,

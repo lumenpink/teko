@@ -9,3 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Inicialização do repositório em conformidade com a norma GOST v3.
+- Extração do modelo universal a partir do `trama-core` (#2): `UniversalEntry`,
+  `UniversalReaction` e tipos, `EntryValidator` com o conjunto de slugs
+  reservados como parâmetro de quem chama (D3) e `CoreError`. Podas da
+  extração: `ports` e `SyndicationRecord` ficam no Trama (D2); SPEC-001 em
+  `docs/spec/`.

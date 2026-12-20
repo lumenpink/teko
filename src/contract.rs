@@ -8,6 +8,13 @@
 //! invariantes do validador (com a parametrização D3) e os acréscimos de
 //! primeira classe. Se [`check`] falhar, a versão em mãos não respeita o
 //! contrato publicado: pare e leia o CHANGELOG e a SPEC-001.
+//!
+//! As frentes vivem em ajudantes parametrizados (`nome`,
+//! `assert_empty_fields_omitted`, `minimal_payload_additions`,
+//! `assert_round_trip_entry`, `assert_round_trip_reaction`,
+//! `validate_contract`) para serem exercitáveis com fixtures quebradas nos
+//! testes internos — um kit que só se chama com o mundo conforme não prova
+//! que detecta o mundo quebrado.
 
 use crate::error::CoreError;
 use crate::model::{
@@ -111,32 +118,7 @@ pub fn reference_reaction() -> UniversalReaction {
 
 /// Roda todas as frentes do contrato contra esta compilação do crate.
 pub fn check() -> Result<(), ContractViolation> {
-    check_serialization()?;
-    check_round_trips()?;
-    check_validator()?;
-    Ok(())
-}
-
-fn nome<T: serde::Serialize>(
-    tipo: &'static str,
-    valor: &T,
-    canonico: &str,
-) -> Result<(), ContractViolation> {
-    let obtido = serde_json::to_string(valor).map_err(|e| ContractViolation::Shape {
-        detalhe: format!("{tipo}: {e}"),
-    })?;
-    let esperado = format!("\"{canonico}\"");
-    if obtido != esperado {
-        return Err(ContractViolation::Serialization {
-            tipo,
-            esperado,
-            obtido,
-        });
-    }
-    Ok(())
-}
-
-fn check_serialization() -> Result<(), ContractViolation> {
+    // 1. Serialização canônica dos enums.
     nome("Protocol", &Protocol::IndieWeb, Protocol::IndieWeb.as_str())?;
     nome(
         "Protocol",
@@ -162,12 +144,50 @@ fn check_serialization() -> Result<(), ContractViolation> {
     nome("RsvpStatus", &RsvpStatus::Interested, "interested")?;
     nome("GardenStage", &GardenStage::Evergreen, "evergreen")?;
 
-    // Campos vazios por natureza não aparecem no JSON.
-    let mut e = reference_entry();
-    e.author = None;
-    e.content_warning = None;
-    e.syndicated = vec![];
-    let json = serde_json::to_string(&e).map_err(|e| ContractViolation::Shape {
+    // 2. Forma: campos vazios omitidos; payload antigo sem acréscimos.
+    let mut vazia = reference_entry();
+    vazia.author = None;
+    vazia.content_warning = None;
+    vazia.syndicated = vec![];
+    assert_empty_fields_omitted(&vazia)?;
+    minimal_payload_additions(MINIMAL_PAYLOAD)?;
+
+    // 3. Round-trips das fixtures de referência.
+    assert_round_trip_entry(&reference_entry())?;
+    assert_round_trip_reaction(&reference_reaction())?;
+
+    // 4. Validador: invariantes e parametrização.
+    validate_contract(&reference_entry())?;
+    Ok(())
+}
+
+/// O payload mínimo de antes dos acréscimos (#3), como o contrato o lê.
+const MINIMAL_PAYLOAD: &str = r#"{"id":"x","slug":"a","canonical_url":"https://e.org/a",
+    "entry_type":"note","published_at":"2026-01-01T00:00:00Z",
+    "body_markdown":"oi"}"#;
+
+fn nome<T: serde::Serialize>(
+    tipo: &'static str,
+    valor: &T,
+    canonico: &str,
+) -> Result<(), ContractViolation> {
+    let obtido = serde_json::to_string(valor).map_err(|e| ContractViolation::Shape {
+        detalhe: format!("{tipo}: {e}"),
+    })?;
+    let esperado = format!("\"{canonico}\"");
+    if obtido != esperado {
+        return Err(ContractViolation::Serialization {
+            tipo,
+            esperado,
+            obtido,
+        });
+    }
+    Ok(())
+}
+
+/// Os três acréscimos, quando vazios, não aparecem no JSON da entrada.
+fn assert_empty_fields_omitted(e: &UniversalEntry) -> Result<(), ContractViolation> {
+    let json = serde_json::to_string(e).map_err(|e| ContractViolation::Shape {
         detalhe: e.to_string(),
     })?;
     for ausente in ["\"author\"", "\"content_warning\"", "\"syndicated\""] {
@@ -177,49 +197,58 @@ fn check_serialization() -> Result<(), ContractViolation> {
             });
         }
     }
+    Ok(())
+}
 
-    // O payload mínimo de antes dos acréscimos continua legível.
-    let antigo = r#"{"id":"x","slug":"a","canonical_url":"https://e.org/a",
-        "entry_type":"note","published_at":"2026-01-01T00:00:00Z",
-        "body_markdown":"oi"}"#;
+/// O payload mínimo antigo lê sem ganhar nenhum dos acréscimos.
+fn minimal_payload_additions(json: &str) -> Result<(), ContractViolation> {
     let lida: UniversalEntry =
-        serde_json::from_str(antigo).map_err(|e| ContractViolation::Shape {
+        serde_json::from_str(json).map_err(|e| ContractViolation::Shape {
             detalhe: format!("payload mínimo antigo não leu: {e}"),
         })?;
-    if lida.author.is_some() || lida.content_warning.is_some() || !lida.syndicated.is_empty() {
+    if lida.author.is_some() {
         return Err(ContractViolation::Shape {
-            detalhe: "payload antigo ganhou acréscimo na leitura".to_string(),
+            detalhe: "payload antigo ganhou author na leitura".to_string(),
+        });
+    }
+    if lida.content_warning.is_some() {
+        return Err(ContractViolation::Shape {
+            detalhe: "payload antigo ganhou content_warning na leitura".to_string(),
+        });
+    }
+    if !lida.syndicated.is_empty() {
+        return Err(ContractViolation::Shape {
+            detalhe: "payload antigo ganhou syndicated na leitura".to_string(),
         });
     }
     Ok(())
 }
 
-fn check_round_trips() -> Result<(), ContractViolation> {
-    let e = reference_entry();
+fn assert_round_trip_entry(e: &UniversalEntry) -> Result<(), ContractViolation> {
+    let json = serde_json::to_string(e).map_err(|e| ContractViolation::Shape {
+        detalhe: e.to_string(),
+    })?;
     let volta: UniversalEntry =
-        serde_json::from_str(
-            &serde_json::to_string(&e).map_err(|e| ContractViolation::Shape {
-                detalhe: e.to_string(),
-            })?,
-        )
-        .map_err(|e| ContractViolation::Shape {
+        serde_json::from_str(&json).map_err(|e| ContractViolation::Shape {
             detalhe: e.to_string(),
         })?;
-    if volta != e {
+    if volta != *e {
         return Err(ContractViolation::RoundTrip {
             tipo: "UniversalEntry",
         });
     }
-    let r = reference_reaction();
-    let volta: UniversalReaction = serde_json::from_str(&serde_json::to_string(&r).map_err(
-        |e| ContractViolation::Shape {
-            detalhe: e.to_string(),
-        },
-    )?)
-    .map_err(|e| ContractViolation::Shape {
+    Ok(())
+}
+
+fn assert_round_trip_reaction(r: &UniversalReaction) -> Result<(), ContractViolation> {
+    let json = serde_json::to_string(r).map_err(|e| ContractViolation::Shape {
         detalhe: e.to_string(),
     })?;
-    if volta != r {
+    let volta: UniversalReaction =
+        serde_json::from_str(&json).map_err(|e| ContractViolation::Shape {
+            detalhe: e.to_string(),
+        })?;
+    if volta != *r {
         return Err(ContractViolation::RoundTrip {
             tipo: "UniversalReaction",
         });
@@ -227,16 +256,16 @@ fn check_round_trips() -> Result<(), ContractViolation> {
     Ok(())
 }
 
-fn check_validator() -> Result<(), ContractViolation> {
-    let e = reference_entry();
-    if EntryValidator::validate(&e, &["admin"]).is_err() {
+/// As frentes do validador sobre uma entrada: ela passa sem reservados,
+/// cai quando o próprio slug é reservado (parametrização D3), e as
+/// invariantes estruturais respondem com a variante certa.
+fn validate_contract(e: &UniversalEntry) -> Result<(), ContractViolation> {
+    if let Err(erro) = EntryValidator::validate(e, &[]) {
         return Err(ContractViolation::Validator {
-            detalhe: "a entrada de referência foi recusada".to_string(),
+            detalhe: format!("a entrada foi recusada sem reservados: {erro}"),
         });
     }
-    // Parametrização (D3): o slug da referência é livre num conjunto e
-    // reservado no outro — o crate não embute conjunto nenhum.
-    match EntryValidator::validate(&e, &["contrato"]) {
+    match EntryValidator::validate(e, &[e.slug.as_str()]) {
         Err(CoreError::InvalidSlug { .. }) => {}
         outro => {
             return Err(ContractViolation::Validator {
@@ -244,8 +273,7 @@ fn check_validator() -> Result<(), ContractViolation> {
             });
         }
     }
-    // Invariantes estruturais com a variante certa.
-    let mut sem_corpo = reference_entry();
+    let mut sem_corpo = e.clone();
     sem_corpo.body_markdown = " ".to_string();
     sem_corpo.attachments = vec![];
     match EntryValidator::validate(&sem_corpo, &[]) {
@@ -259,7 +287,7 @@ fn check_validator() -> Result<(), ContractViolation> {
             });
         }
     }
-    let mut fora_da_fatia = reference_entry();
+    let mut fora_da_fatia = e.clone();
     fora_da_fatia.entry_type = EntryType::Review;
     match EntryValidator::validate(&fora_da_fatia, &[]) {
         Err(CoreError::UnsupportedEntryType(EntryType::Review)) => {}
@@ -269,8 +297,7 @@ fn check_validator() -> Result<(), ContractViolation> {
             });
         }
     }
-    // Acréscimos: URL de sindicação sem esquema é recusada.
-    let mut sindicacao_ruim = reference_entry();
+    let mut sindicacao_ruim = e.clone();
     sindicacao_ruim.syndicated = vec!["sem-esquema".to_string()];
     if EntryValidator::validate(&sindicacao_ruim, &[]).is_ok() {
         return Err(ContractViolation::Validator {
@@ -278,4 +305,65 @@ fn check_validator() -> Result<(), ContractViolation> {
         });
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nome_errado_e_detectado() {
+        assert!(matches!(
+            nome("Protocol", &Protocol::Local, "bogus"),
+            Err(ContractViolation::Serialization { .. })
+        ));
+        assert!(nome("Protocol", &Protocol::Local, "local").is_ok());
+    }
+
+    #[test]
+    fn payload_com_qualquer_acrescimo_e_detectado() {
+        assert!(minimal_payload_additions(MINIMAL_PAYLOAD).is_ok());
+        for adicao in [
+            r#""author":{"name":"X"}"#,
+            r#""content_warning":"aviso""#,
+            r#""syndicated":["https://e.org/1"]"#,
+        ] {
+            let json = MINIMAL_PAYLOAD.replacen(
+                "\"body_markdown\":\"oi\"",
+                &format!("\"body_markdown\":\"oi\",{adicao}"),
+                1,
+            );
+            assert!(
+                minimal_payload_additions(&json).is_err(),
+                "adição não detectada: {adicao}"
+            );
+        }
+    }
+
+    #[test]
+    fn campo_preenchido_nao_e_omitido() {
+        assert!(assert_empty_fields_omitted(&reference_entry()).is_err());
+    }
+
+    #[test]
+    fn round_trip_com_nan_e_detectado() {
+        // f32 NaN não serializa em JSON: o round-trip tem que acusar, não
+        // engolir.
+        let mut e = reference_entry();
+        e.metadata.review = Some(crate::model::ReviewMeta {
+            item_title: "Livro".to_string(),
+            item_uri: None,
+            rating: Some(f32::NAN),
+            status: None,
+        });
+        assert!(assert_round_trip_entry(&e).is_err());
+    }
+
+    #[test]
+    fn validate_contract_detecta_fixture_quebrada() {
+        assert!(validate_contract(&reference_entry()).is_ok());
+        let mut ruim = reference_entry();
+        ruim.slug = "Com Espaço".to_string();
+        assert!(validate_contract(&ruim).is_err());
+    }
 }

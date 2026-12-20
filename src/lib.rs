@@ -17,6 +17,7 @@
 //! contratos de servidor, contabilidade de pipeline e listas concretas de
 //! quem serve ficam com quem serve — nunca no modelo.
 
+pub mod contract;
 pub mod error;
 pub mod model;
 pub mod reaction;

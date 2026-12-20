@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Inicialização do repositório em conformidade com a norma GOST v3.
+- Suíte de contrato do modelo (#4): `tests/contrato.rs` (forma legível,
+  copiável, só API pública) e o kit referenciável `teko::contract`
+  (`check()` + fixtures de referência) para o consumidor rodar o contrato
+  contra a versão fixada sem copiar arquivo. Documento em
+  `docs/contrato.md`, índice em `docs/README.md`.
 - Acréscimos ao modelo (#3, SPEC-001 §6): tipo `Author` (nome, URL, foto) e
   campo `author` no `UniversalEntry`; campo `content_warning` de primeira
   classe; campo `syndicated` com as URLs de sindicação da entrada (D2).

@@ -38,6 +38,29 @@ impl EntryValidator {
                 reason: "não pode ser vazio".to_string(),
             });
         }
+        // Acréscimos do #3 (SPEC-001 §6): URLs do autor e das sindicações,
+        // quando presentes, são http(s) absolutas como a canônica.
+        if let Some(author) = &entry.author {
+            for (field, value) in [("author.url", &author.url), ("author.photo", &author.photo)] {
+                if let Some(value) = value
+                    && !value.trim().is_empty()
+                    && !(value.starts_with("https://") || value.starts_with("http://"))
+                {
+                    return Err(CoreError::InvalidValue {
+                        field,
+                        reason: "deve ser URL http(s) absoluta".to_string(),
+                    });
+                }
+            }
+        }
+        for url in &entry.syndicated {
+            if !(url.starts_with("https://") || url.starts_with("http://")) {
+                return Err(CoreError::InvalidValue {
+                    field: "syndicated",
+                    reason: "deve ser URL http(s) absoluta".to_string(),
+                });
+            }
+        }
         if let Some(location) = &entry.location {
             if let Some(lat) = location.latitude
                 && !(-90.0..=90.0).contains(&lat)
@@ -176,6 +199,9 @@ mod tests {
             interaction: InteractionContext::default(),
             location: None,
             metadata: Default::default(),
+            author: None,
+            content_warning: None,
+            syndicated: vec![],
             extensions: Default::default(),
         }
     }

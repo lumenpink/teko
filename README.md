@@ -30,8 +30,9 @@ Muiraquitã (cliente), e por quem mais adote o modelo.
 
 Modelo extraído do `trama-core` (#2), acréscimos Autor, CW e `syndicated`
 (#3), suíte de contrato e kit de conformidade (#4) e SPEC consolidada (#6).
-Na fila: publicação no registro da Gambi (#5) e o consumo com pin exato
-pelos tickets-espelho no Trama e no Muiraquitã.
+Publicação no registro da Gambi e processo de release em
+`docs/publicacao.md` (#5). Na fila: o consumo com pin exato pelos
+tickets-espelho no Trama e no Muiraquitã.
 
 ## Conformidade GOST
 

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Inicialização do repositório em conformidade com a norma GOST v3.
+- Processo de publicação documentado (#5) em `docs/publicacao.md`:
+  registro da Gambi como `teko` para toda versão; crates.io só em tag
+  estável, como `teko-social` com a biblioteca `teko`; pin exato para
+  consumidores. Dry-runs dos dois registros limpos.
 - SPEC-001 consolidada (#6): §7 com o vocabulário completo do modelo
   (todos os tipos, campos e nomes canônicos dos enums) e §8 com a
   fronteira do crate; README ganhou seção de documentação.

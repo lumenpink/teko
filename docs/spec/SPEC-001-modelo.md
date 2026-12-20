@@ -79,8 +79,10 @@ EntryValidator::validate_slug(slug, reserved_slugs: &[&str])
 
 ## 5. Fora desta SPEC (tickets seguintes)
 
-- Suíte de contrato do modelo — ticket #4.
 - Publicação e pin nos consumidores — ticket #5 e tickets-espelho.
+
+O contrato executável desta SPEC mora em `docs/contrato.md`: a suíte
+`tests/contrato.rs` e o kit referenciável `teko::contract` (ticket #4).
 
 ## 6. Acréscimos: Autor, CW e `syndicated` (ticket #3, D5/D2)
 

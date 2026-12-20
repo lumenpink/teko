@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Inicialização do repositório em conformidade com a norma GOST v3.
+- Acréscimos ao modelo (#3, SPEC-001 §6): tipo `Author` (nome, URL, foto) e
+  campo `author` no `UniversalEntry`; campo `content_warning` de primeira
+  classe; campo `syndicated` com as URLs de sindicação da entrada (D2).
+  Validador confere URLs http(s) absolutas nos três.
 - Extração do modelo universal a partir do `trama-core` (#2): `UniversalEntry`,
   `UniversalReaction` e tipos, `EntryValidator` com o conjunto de slugs
   reservados como parâmetro de quem chama (D3) e `CoreError`. Podas da

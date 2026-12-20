@@ -5,8 +5,8 @@
 //! o campo `syndications` — o fato público volta como `syndicated` no #3.
 
 use teko::{
-    EntryType, IncomingReactionCandidate, InteractionContext, MediaAttachment, MediaKind,
-    Protocol, ReactionActor, ReactionType, UniversalEntry, UniversalReaction, Visibility,
+    EntryType, IncomingReactionCandidate, InteractionContext, MediaAttachment, MediaKind, Protocol,
+    ReactionActor, ReactionType, UniversalEntry, UniversalReaction, Visibility,
 };
 
 fn entrada_completa() -> UniversalEntry {

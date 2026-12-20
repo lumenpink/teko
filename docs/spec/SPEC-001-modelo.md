@@ -79,7 +79,6 @@ EntryValidator::validate_slug(slug, reserved_slugs: &[&str])
 
 ## 5. Fora desta SPEC (tickets seguintes)
 
-- Autor, CW e `syndicated` de primeira classe — ticket #3 (§6).
 - Suíte de contrato do modelo — ticket #4.
 - Publicação e pin nos consumidores — ticket #5 e tickets-espelho.
 

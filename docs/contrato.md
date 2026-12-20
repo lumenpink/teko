@@ -27,16 +27,29 @@ pública do crate.
 
 ## Como um consumidor referencia a suíte
 
-Duas vias, conforme o seu ciclo:
+A via principal é o **kit de conformidade** que viaja dentro do crate, no
+módulo `teko::contract`:
 
-- **Rodar a do pacote.** O pacote publicado inclui `tests/`; no fonte
-  desempacotado, `cargo test --test contrato` executa o contrato daquela
-  versão exata.
+```rust
+#[test]
+fn contrato_do_teko() {
+    teko::contract::check().expect("a versão fixada respeita o contrato");
+}
+```
+
+`check()` roda as mesmas quatro frentes contra a versão exata que você
+fixou, e `reference_entry()`/`reference_reaction()` expõem as fixtures de
+referência. Se um dia ela falhar após uma troca de versão, a diferença é
+uma mudança de contrato — para e lê o CHANGELOG e a SPEC antes de ajustar
+qualquer expectativa.
+
+Duas vias complementares, conforme o seu ciclo:
+
+- **Rodar a suíte do pacote.** O pacote publicado inclui `tests/`; no fonte
+  desempacotado, `cargo test --test contrato` executa a forma legível do
+  contrato daquela versão exata.
 - **Copiar para a sua árvore.** Copie `tests/contrato.rs` para os testes
-  do seu projeto, contra a dependência `teko` fixada com pin exato. Se um
-  dia ela falhar após uma troca de versão, a diferença é uma mudança de
-  contrato — para e lê o CHANGELOG e a SPEC antes de ajustar qualquer
-  expectativa.
+  do seu projeto, contra a dependência `teko` fixada com pin exato.
 
 ## Mudança de contrato
 

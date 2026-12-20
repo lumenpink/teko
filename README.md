@@ -21,9 +21,10 @@ Muiraquitã (cliente), e por quem mais adote o modelo.
 
 ## Estado
 
-Dia Zero: anatomia GOST instalada e plano de extração aberto em tickets —
-extração do modelo (#2), acréscimos Autor, CW e `syndicated` (#3), testes de
-contrato (#4), publicação (#5) e SPEC permanente do modelo em `docs/` (#6).
+Modelo extraído do `trama-core` (#2): tipos, validador parametrizado e erros
+neste crate, com a SPEC-001 em `docs/spec/`. Na fila: acréscimos Autor, CW e
+`syndicated` (#3), testes de contrato (#4), publicação (#5) e a consolidação
+da SPEC (#6).
 
 ## Conformidade GOST
 

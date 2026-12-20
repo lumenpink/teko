@@ -26,6 +26,9 @@ fn entrada(entry_type: EntryType) -> UniversalEntry {
         interaction: InteractionContext::default(),
         location: None,
         metadata: Default::default(),
+        author: None,
+        content_warning: None,
+        syndicated: vec![],
         extensions: Default::default(),
     }
 }

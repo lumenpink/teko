@@ -24,8 +24,9 @@ pub mod validator;
 
 pub use error::CoreError;
 pub use model::{
-    AudioMeta, EntryMetadata, EntryType, EventMeta, GardenStage, GeoLocation, InteractionContext,
-    MediaAttachment, MediaKind, Protocol, ReviewMeta, RsvpStatus, UniversalEntry, Visibility,
+    AudioMeta, Author, EntryMetadata, EntryType, EventMeta, GardenStage, GeoLocation,
+    InteractionContext, MediaAttachment, MediaKind, Protocol, ReviewMeta, RsvpStatus,
+    UniversalEntry, Visibility,
 };
 pub use reaction::{IncomingReactionCandidate, ReactionActor, ReactionType, UniversalReaction};
 pub use validator::EntryValidator;

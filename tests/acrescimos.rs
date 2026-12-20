@@ -46,7 +46,10 @@ fn acrescimos_round_trip() {
         "https://bsky.app/profile/lumen/post/abc".to_string(),
     ];
     let json = serde_json::to_string(&e).unwrap();
-    assert!(json.contains("\"content_warning\":\"foto de aranha\""), "{json}");
+    assert!(
+        json.contains("\"content_warning\":\"foto de aranha\""),
+        "{json}"
+    );
     assert!(json.contains("\"syndicated\""), "{json}");
     let volta: UniversalEntry = serde_json::from_str(&json).unwrap();
     assert_eq!(volta, e);

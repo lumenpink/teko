@@ -289,6 +289,20 @@ pub struct InteractionContext {
     pub community_group: Option<String>,
 }
 
+/// A autora da entrada: o h-card despido de protocolo (SPEC-001 §6).
+/// Cada campo é conhecido por partes — uma autora pode ter nome sem URL,
+/// URL sem foto. Não confundir com `ReactionActor`, que é quem reagiu, no
+/// vocabulário das reações.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct Author {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub photo: Option<String>,
+}
+
 /// A entidade canônica: fonte única de verdade de uma publicação
 /// (SPEC-001).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -327,6 +341,19 @@ pub struct UniversalEntry {
     pub location: Option<GeoLocation>,
     #[serde(default)]
     pub metadata: EntryMetadata,
+    /// Autora da entrada (SPEC-001 §6). `None` onde a autoria é implícita
+    /// pelo contexto (ex.: a dona da casa num servidor single-tenant).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub author: Option<Author>,
+    /// Aviso de conteúdo (SPEC-001 §6): o `summary` do ActivityPub, o aviso
+    /// do mf2. Não é o `summary` acima — esse é o resumo/excerto da entrada.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub content_warning: Option<String>,
+    /// URLs onde a entrada foi sindicada — a propriedade `syndication` do
+    /// h-entry, fato público da entrada (D2, SPEC-001 §6). A contabilidade
+    /// do pipeline que produziu estas URLs fica no servidor.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub syndicated: Vec<String>,
     /// Extensões de nicho de um único adapter, sem alterar o modelo
     /// (árvore de decisão da SPEC-000, seção 5).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]

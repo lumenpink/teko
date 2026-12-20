@@ -38,6 +38,9 @@ fn entrada_completa() -> UniversalEntry {
         interaction: InteractionContext::default(),
         location: None,
         metadata: Default::default(),
+        author: None,
+        content_warning: None,
+        syndicated: vec![],
         extensions: [(
             "activity_pub".to_string(),
             serde_json::json!({"sensitive": false}),

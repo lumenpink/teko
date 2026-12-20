@@ -113,3 +113,108 @@ particularidade de protocolo (cláusula pétrea 2):
 Os três campos têm default na leitura (`None`/vazio): JSON gravado antes
 deles existirem continua legível, e campo vazio não aparece na serialização.
 
+## 7. Vocabulário completo (consolidação, ticket #6)
+
+O vocabulário inteiro do modelo, como serializado. Nomes de campo e de
+variante são os do JSON (`snake_case`); timestamps são texto RFC 3339 e
+ids são texto (UUID v7 onde o sistema gera).
+
+### `UniversalEntry` — a entrada
+
+| Campo | Tipo | Sentido |
+|---|---|---|
+| `id` | texto | identificador da entrada |
+| `slug` | texto | segmento de URL, kebab-case ASCII (regras na §4) |
+| `canonical_url` | texto | URL canônica absoluta http(s) |
+| `entry_type` | `EntryType` | o tipo da entrada |
+| `visibility` | `Visibility` | quem alcança a entrada |
+| `published_at` | texto RFC 3339 | publicação |
+| `updated_at` | texto RFC 3339, opcional | última edição |
+| `language` | texto | idioma (default `pt-BR`) |
+| `title` | texto, opcional | título (exigido em `article`) |
+| `summary` | texto, opcional | resumo/excerto da entrada |
+| `body_markdown` | texto | corpo em Markdown |
+| `tags` | lista de texto | etiquetas |
+| `wikilinks` | lista de texto | alvos de wikilink citados no corpo |
+| `attachments` | lista de `MediaAttachment` | anexos de mídia |
+| `interaction` | `InteractionContext` | alvos de interação (resposta, like…) |
+| `location` | `GeoLocation`, opcional | lugar associado |
+| `metadata` | `EntryMetadata` | metadados tipados por nicho |
+| `author` | `Author`, opcional | autora (§6) |
+| `content_warning` | texto, opcional | aviso de conteúdo (§6) |
+| `syndicated` | lista de texto | URLs onde a entrada foi sindicada (§6) |
+| `extensions` | mapa texto → JSON | nicho de um único adapter, sem tocar o modelo |
+
+Tipos de apoio da entrada:
+
+- **`Author`** — `name`, `url`, `photo`, todos opcionais (§6).
+- **`MediaAttachment`** — `kind` (`MediaKind`), `url`, `mime_type`,
+  `alt_text`, `width`, `height`, `duration_secs`, `sha256`, `blurhash`
+  (os sete últimos, opcionais).
+- **`GeoLocation`** — `name`, `latitude`, `longitude`, `locality`,
+  `region`, `country_name`, todos opcionais; latitude em −90..=90 e
+  longitude em −180..=180 quando presentes.
+- **`InteractionContext`** — listas de URLs alvo por gesto: `in_reply_to`,
+  `like_of`, `repost_of`, `bookmark_of`, `read_of`, `listen_of`,
+  `watch_of`; mais `rsvp_status` (`RsvpStatus`, opcional) e
+  `community_group` (opcional).
+- **`EntryMetadata`** — quatro gavetas opcionais e tipadas: `review`
+  (`ReviewMeta`: `item_title`, `item_uri`, `rating`, `status`), `event`
+  (`EventMeta`: `start_time`, `end_time`, `is_online`, `external_url`),
+  `audio` (`AudioMeta`: `artist`, `album`, `track_number`) e
+  `garden_stage` (`GardenStage`).
+
+### Reações
+
+- **`UniversalReaction`** — a interação já resolvida e deduplicada:
+  `id`, `entry_id`, `protocol`, `external_id`, `reaction_type`, `actor`
+  (`ReactionActor`), `content_html` (já sanitizado, opcional),
+  `parent_reaction_id` (opcional), `created_at`, `ingested_at`.
+- **`ReactionActor`** — quem reagiu: `native_id` (identidade estável no
+  protocolo de origem), `name`, `handle`, `profile_url`, `avatar_url`,
+  todos opcionais.
+- **`IncomingReactionCandidate`** — a reação como o adapter a entrega,
+  antes de resolver a entrada e sanitizar: `protocol`, `external_id`,
+  `target_identifiers` (os identificadores do alvo como vieram),
+  `parent_external_id`, `reaction_type`, `actor`, `raw_content_html`
+  (cru, opcional), `created_at`, `raw_payload` (opcional). A conversão de
+  candidata em reação é do pipeline de quem ingere, não do crate.
+
+### Enums e nomes canônicos
+
+| Enum | Valores (nome canônico = serializado) |
+|---|---|
+| `Protocol` | `activity_pub`, `indie_web`, `nostr`, `at_proto`, `twtxt`, `garden`, `local` |
+| `EntryType` | `note`, `article`, `photo`, `audio`, `video`, `reply`, `like`, `repost`, `bookmark`, `review`, `read`, `event`, `rsvp`, `checkin` |
+| `Visibility` | `public`, `unlisted`, `private`, `federated_only`, `followers` |
+| `ReactionType` | `like`, `reply`, `repost`, `quote`, `bookmark`, `mention`, `rsvp` |
+| `MediaKind` | `image`, `audio`, `video`, `document`, `model3d` |
+| `RsvpStatus` | `yes`, `no`, `maybe`, `interested` |
+| `GardenStage` | `seedling`, `budding`, `evergreen` |
+
+Da `EntryType`, só a primeira fatia tem comportamento e validação
+(`note`, `article`, `photo`, `reply`, `like`, `repost`, `bookmark`); os
+demais são recusados pelo validador com `UnsupportedEntryType` até
+entrarem em uso real.
+
+### `CoreError` — os erros do domínio
+
+`InvalidSlug`, `MissingField`, `UnsupportedEntryType`, `InvalidValue`
+(produzidos pelo validador); `NotFound`, `Conflict`, `Storage`,
+`Transport`, `Signing`, `Adapter` (a forma comum de as fronteiras
+reportarem falha sem vazar tipos concretos).
+
+## 8. Fronteira do crate
+
+**Dentro:** o modelo (§7), o validador burro (§4), os erros tipados e o
+kit de conformidade do contrato (`teko::contract`, `docs/contrato.md`).
+Dependências: `serde`, `serde_json`, `thiserror` — nada mais.
+
+**Fora, por decisão:** formatos de fio e tradutores (JF2,
+ActivityStreams, mf2 — moram nos adapters de quem consome); contratos de
+fronteira do servidor (`ports`); estado de processo (fila de federação,
+pipeline de sindicação e de ingestão, tentativas e erros de entrega);
+armazenamento, transporte, assinatura, renderização e qualquer I/O. Quem
+precisa de alguma dessas coisas constrói sobre o modelo — não dentro dele.
+
+

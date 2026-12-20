@@ -19,11 +19,19 @@ Muiraquitã (cliente), e por quem mais adote o modelo.
 2. **Sem campos ignoráveis** — fato sobre a entrada pode ser modelo; estado de
    processo (fila, tentativas, erros) é do sistema que o executa.
 
+## Documentação
+
+- [SPEC-001 — o modelo universal](docs/spec/SPEC-001-modelo.md): tipos,
+  vocabulário completo, cláusulas e fronteira do crate.
+- [O contrato do modelo](docs/contrato.md): a suíte executável e o kit
+  `teko::contract` para conferir a versão fixada.
+
 ## Estado
 
-Modelo extraído do `trama-core` (#2) e acréscimos Autor, CW e `syndicated`
-de primeira classe (#3), com a SPEC-001 em `docs/spec/`. Na fila: testes de
-contrato (#4), publicação (#5) e a consolidação da SPEC (#6).
+Modelo extraído do `trama-core` (#2), acréscimos Autor, CW e `syndicated`
+(#3), suíte de contrato e kit de conformidade (#4) e SPEC consolidada (#6).
+Na fila: publicação no registro da Gambi (#5) e o consumo com pin exato
+pelos tickets-espelho no Trama e no Muiraquitã.
 
 ## Conformidade GOST
 

@@ -370,6 +370,16 @@ mod tests {
             let json = serde_json::to_string(&entry_type).unwrap();
             assert_eq!(json, format!("{:?}", entry_type.as_str()));
         }
+        for visibility in [
+            Visibility::Public,
+            Visibility::Unlisted,
+            Visibility::Private,
+            Visibility::FederatedOnly,
+            Visibility::Followers,
+        ] {
+            let json = serde_json::to_string(&visibility).unwrap();
+            assert_eq!(json, format!("{:?}", visibility.as_str()));
+        }
     }
 
     #[test]

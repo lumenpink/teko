@@ -116,6 +116,22 @@ mod tests {
     use super::*;
 
     #[test]
+    fn nomes_canonicos_batem_com_a_serializacao() {
+        for reaction_type in [
+            ReactionType::Like,
+            ReactionType::Reply,
+            ReactionType::Repost,
+            ReactionType::Quote,
+            ReactionType::Bookmark,
+            ReactionType::Mention,
+            ReactionType::Rsvp,
+        ] {
+            let json = serde_json::to_string(&reaction_type).unwrap();
+            assert_eq!(json, format!("{:?}", reaction_type.as_str()));
+        }
+    }
+
+    #[test]
     fn ator_carrega_identificador_nativo() {
         let actor = ReactionActor {
             native_id: Some("https://mastodon.exemplo/users/maria".to_string()),

@@ -340,6 +340,15 @@ mod tests {
         e.canonical_url = "/notes/primeiro-post".to_string();
         assert!(EntryValidator::validate(&e, RESERVADOS).is_err());
 
+        // Localização válida (Florianópolis) passa nas duas faixas.
+        let mut e = entrada(EntryType::Note);
+        e.location = Some(crate::model::GeoLocation {
+            latitude: Some(-27.59),
+            longitude: Some(-48.54),
+            ..Default::default()
+        });
+        assert!(EntryValidator::validate(&e, RESERVADOS).is_ok());
+
         let mut e = entrada(EntryType::Note);
         e.location = Some(crate::model::GeoLocation {
             latitude: Some(-91.0),
@@ -349,6 +358,19 @@ mod tests {
             EntryValidator::validate(&e, RESERVADOS),
             Err(CoreError::InvalidValue {
                 field: "location.latitude",
+                ..
+            })
+        ));
+
+        let mut e = entrada(EntryType::Note);
+        e.location = Some(crate::model::GeoLocation {
+            longitude: Some(-181.0),
+            ..Default::default()
+        });
+        assert!(matches!(
+            EntryValidator::validate(&e, RESERVADOS),
+            Err(CoreError::InvalidValue {
+                field: "location.longitude",
                 ..
             })
         ));

@@ -79,6 +79,36 @@ EntryValidator::validate_slug(slug, reserved_slugs: &[&str])
 
 ## 5. Fora desta SPEC (tickets seguintes)
 
-- Autor, CW e `syndicated` de primeira classe — ticket #3 (emenda a esta SPEC).
+- Autor, CW e `syndicated` de primeira classe — ticket #3 (§6).
 - Suíte de contrato do modelo — ticket #4.
 - Publicação e pin nos consumidores — ticket #5 e tickets-espelho.
+
+## 6. Acréscimos: Autor, CW e `syndicated` (ticket #3, D5/D2)
+
+Emenda de 2026-12-20. Três conceitos entram no modelo como cidadãos de
+primeira classe — nenhum deles em `extensions`, porque nenhum é
+particularidade de protocolo (cláusula pétrea 2):
+
+- **`Author`** — a autora da entrada: `name`, `url` e `photo`, todos
+  opcionais (um h-card pode ser conhecido por partes). O `UniversalEntry`
+  ganha o campo `author: Option<Author>`. O modelo original não tinha autor
+  porque nasceu num servidor single-tenant, onde a autora é implícita; num
+  cliente de timelines de terceiros, autoria é o dado central da leitura.
+  Não confundir com `ReactionActor`, que é quem reagiu, no vocabulário das
+  reações. Quando presentes e não vazios, `url` e `photo` do autor devem ser
+  URLs http(s) absolutas — invariante conferida pelo validador.
+- **`content_warning: Option<String>`** — o aviso de conteúdo da entrada.
+  É o `summary` do ActivityPub e o aviso que o mf2 carrega: conceito de
+  mensagem, não de fio. Não confundir com `summary`, que neste modelo é o
+  resumo/excerto da entrada (o `p-summary`): são campos distintos, com
+  donos distintos.
+- **`syndicated: Vec<String>`** — as URLs onde a entrada foi sindicada: o
+  fato público da entrada, na forma da propriedade `syndication` do
+  h-entry (D2). Cada item deve ser URL http(s) absoluta, conferida pelo
+  validador. O que continua fora: `syndicate-to` (intenção de composição,
+  mora no pedido de quem compõe) e a contabilidade do pipeline (registros,
+  status, tentativas — estado de processo do servidor).
+
+Os três campos têm default na leitura (`None`/vazio): JSON gravado antes
+deles existirem continua legível, e campo vazio não aparece na serialização.
+

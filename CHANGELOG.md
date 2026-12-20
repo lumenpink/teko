@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Inicialização do repositório em conformidade com a norma GOST v3.
+- SPEC-001 consolidada (#6): §7 com o vocabulário completo do modelo
+  (todos os tipos, campos e nomes canônicos dos enums) e §8 com a
+  fronteira do crate; README ganhou seção de documentação.
 - Suíte de contrato do modelo (#4): `tests/contrato.rs` (forma legível,
   copiável, só API pública) e o kit referenciável `teko::contract`
   (`check()` + fixtures de referência) para o consumidor rodar o contrato
